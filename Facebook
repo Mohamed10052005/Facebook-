@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Trophy Forge - Pro Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@600;700&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --gold:#F5C518;--green:#7CFC00;--bg:#08090C;--panel:#0E0F14;
+  --card:#13141B;--border:#1E2028;--muted:#484B5A;--text:#E8E9F0;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+
+/* --- TOPBAR --- */
+.topbar{
+  display:flex;align-items:center;padding:13px 22px;
+  background:var(--panel);border-bottom:1px solid var(--border);
+  gap:14px;position:sticky;top:0;z-index:100;
+}
+.brand-top{font-family:'Anton',sans-serif;font-size:1.3rem;letter-spacing:4px;color:var(--gold)}
+.dl-top{
+  margin-left:auto;background:var(--gold);border:none;border-radius:8px;padding:9px 22px;
+  font-family:'Oswald',sans-serif;font-weight:700;cursor:pointer;transition:0.2s;
+}
+.dl-top:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(245,197,24,.4)}
+
+/* --- LAYOUT --- */
+.app{display:grid;grid-template-columns:350px 1fr;flex:1}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+
+/* --- SIDEBAR --- */
+.sidebar{background:var(--panel);border-right:1px solid var(--border);padding:20px;overflow-y:auto;max-height:calc(100vh - 60px)}
+.sb-sec{margin-bottom:25px;display:flex;flex-direction:column;gap:12px}
+.sb-lbl{font-family:'Oswald',sans-serif;font-size:.7rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--border);padding-bottom:5px}
+
+.team-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:10px}
+.tc-select{width:100%;background:#1a1a24;border:1px solid var(--border);color:white;padding:8px;border-radius:6px;font-family:'Barlow Condensed'}
+
+/* --- TROPHY LIST SIDEBAR --- */
+.t-row{display:grid;grid-template-columns:50px 1fr 50px;gap:8px;align-items:center;margin-bottom:8px}
+.t-num{width:100%;background:var(--card);border:1px solid var(--border);color:var(--green);font-family:'Anton';font-size:1.2rem;text-align:center;padding:5px;border-radius:6px}
+.t-cell{background:rgba(255,255,255,0.05);padding:8px;border-radius:6px;display:flex;align-items:center;gap:10px;font-size:0.8rem;text-transform:uppercase}
+.t-cell img{width:20px;height:20px;object-fit:contain}
+
+/* --- PREVIEW AREA --- */
+.prev-area{background:#040406;display:flex;flex-direction:column;align-items:center;padding:40px;gap:20px}
+#pc{
+  width:100%;max-width:480px;aspect-ratio:3/4;background:#000;border-radius:20px;
+  position:relative;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,0.8);
+}
+.pc-bg{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=800') center/cover;opacity:0.6}
+.pc-overlay{position:absolute;inset:0;background:radial-gradient(circle at center, transparent, rgba(0,0,0,0.9))}
+.pc-content{position:relative;z-index:10;height:100%;padding:40px 20px;display:flex;flex-direction:column}
+
+/* PREVIEW HEADER */
+.pc-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:30px}
+.pc-team{display:flex;flex-direction:column;align-items:center;width:35%}
+.pc-logo-box{width:90px;height:90px;display:flex;justify-content:center;align-items:center;filter:drop-shadow(0 10px 20px rgba(0,0,0,0.5))}
+.pc-logo-box img{max-width:100%;max-height:100%;object-fit:contain}
+.pc-team-name{font-family:'Oswald';font-size:0.8rem;color:white;text-align:center;margin-top:10px;letter-spacing:1px;text-transform:uppercase}
+
+.pc-vs{width:70px;height:70px;background:var(--gold);border-radius:50%;display:flex;justify-content:center;align-items:center;font-family:'Anton';font-size:1.8rem;font-style:italic;color:black;border:4px solid #fff;box-shadow:0 0 20px var(--gold)}
+
+/* PREVIEW ROWS */
+.pc-rows{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.pc-row{display:flex;align-items:center;gap:10px}
+.pc-score{font-family:'Anton';font-size:2.2rem;color:var(--green);width:50px;text-align:center;text-shadow:0 0 10px rgba(124,252,0,0.5)}
+.pc-trophy-icon{width:35px;height:35px;display:flex;justify-content:center}
+.pc-trophy-icon img{max-width:100%;max-height:100%;object-fit:contain}
+.pc-pill{flex:1;background:rgba(0,0,0,0.85);border:1px solid rgba(255,255,255,0.1);padding:10px;border-radius:8px;text-align:center}
+.pc-pill-txt{font-family:'Oswald';font-size:0.9rem;color:white;text-transform:uppercase;letter-spacing:1px;font-style:italic}
+
+.pc-footer{text-align:center;font-family:'Barlow Condensed';font-size:0.7rem;color:rgba(255,255,255,0.3);letter-spacing:2px;margin-top:20px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand-top">⚽ TROPHY FORGE</div>
+  <button class="dl-top" onclick="dl()">GÉNÉRER L'IMAGE</button>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sb-sec">
+      <div class="sb-lbl">Équipe Domicile</div>
+      <div class="team-card">
+        <select class="tc-select" id="lg-A" onchange="loadTeams('A')">
+          <option value="">Sélectionner Ligue</option>
+          <option value="laliga">🇪🇸 La Liga</option>
+          <option value="premier">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</option>
+          <option value="bundesliga">🇩🇪 Bundesliga</option>
+          <option value="ligue1">🇫🇷 Ligue 1</option>
+        </select>
+        <select class="tc-select" id="sel-A" onchange="updateView()">
+          <option value="">Choisir Club</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sb-sec">
+      <div class="sb-lbl">Équipe Extérieur</div>
+      <div class="team-card">
+        <select class="tc-select" id="lg-B" onchange="loadTeams('B')">
+          <option value="">Sélectionner Ligue</option>
+          <option value="laliga">🇪🇸 La Liga</option>
+          <option value="premier">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</option>
+          <option value="bundesliga">🇩🇪 Bundesliga</option>
+          <option value="ligue1">🇫🇷 Ligue 1</option>
+        </select>
+        <select class="tc-select" id="sel-B" onchange="updateView()">
+          <option value="">Choisir Club</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sb-sec">
+      <div class="sb-lbl">Statistiques du Palmarès</div>
+      <div id="tlist">
+        <p style="font-size: 0.7rem; color: var(--muted); text-align:center;">Sélectionnez deux équipes pour voir les trophées.</p>
+      </div>
+    </div>
+  </aside>
+
+  <div class="prev-area">
+    <div id="pc">
+      <div class="pc-bg"></div>
+      <div class="pc-overlay"></div>
+      <div class="pc-content">
+        <div class="pc-header">
+          <div class="pc-team">
+            <div class="pc-logo-box" id="pc-logo-A">⚽</div>
+            <div class="pc-team-name" id="pc-name-A">Équipe A</div>
+          </div>
+          <div class="pc-vs">VS</div>
+          <div class="pc-team">
+            <div class="pc-logo-box" id="pc-logo-B">⚽</div>
+            <div class="pc-team-name" id="pc-name-B">Équipe B</div>
+          </div>
+        </div>
+
+        <div class="pc-rows" id="pc-rows">
+            </div>
+
+        <div class="pc-footer">
+          CRÉÉ AVEC TROPHY FORGE • @FOOT_GEN_AI
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- CONFIGURATION DES TROPHÉES ---
+const TROPHY_ASSETS = {
+    ucl: { label: "UEFA Champions League", img: "https://upload.wikimedia.org/wikipedia/commons/b/b3/UEFA_Champions_League_trophy_logo.png" },
+    cwc: { label: "FIFA Club World Cup", img: "https://upload.wikimedia.org/wikipedia/fr/a/a2/Coupe_du_monde_des_clubs.png" },
+    uel: { label: "UEFA Europa League", img: "https://upload.wikimedia.org/wikipedia/fr/0/05/Logo_UEFA_Europa_League.png" },
+    league_gen: { label: "Titres de Ligue", img: "https://cdn-icons-png.flaticon.com/512/5013/5013345.png" },
+    laliga: { label: "La Liga", img: "https://upload.wikimedia.org/wikipedia/commons/0/0f/Laliga_trophy.png" },
+    coparey: { label: "Coupe du Roi", img: "https://upload.wikimedia.org/wikipedia/fr/4/4c/Copa_del_Rey_trophy.png" },
+    premier: { label: "Premier League", img: "https://upload.wikimedia.org/wikipedia/commons/e/e3/Premier_League_Trophy.png" },
+    facup: { label: "FA Cup", img: "https://upload.wikimedia.org/wikipedia/en/a/a5/FA_Cup_Trophy.png" },
+    bundesliga: { label: "Bundesliga", img: "https://upload.wikimedia.org/wikipedia/en/d/df/Meisterschale.png" },
+    dfb: { label: "DFB-Pokal", img: "https://upload.wikimedia.org/wikipedia/en/e/e0/DFB-Pokal_Trophy.png" },
+    ligue1: { label: "Ligue 1", img: "https://upload.wikimedia.org/wikipedia/fr/5/5f/Troph%C3%A9e_Ligue_1.png" },
+    cdf: { label: "Coupe de France", img: "https://upload.wikimedia.org/wikipedia/fr/b/b2/Coupe_de_France_trophy.png" }
+};
+
+// --- BASE DE DONNÉES CLUBS ---
+const DB = {
+  laliga: [
+    { name: "Real Madrid", logo: "https://upload.wikimedia.org/wikipedia/en/thumb/5/56/Real_Madrid_CF.svg/800px-Real_Madrid_CF.svg.png", stats: { "UEFA Champions League": 15, "La Liga": 36, "Coupe du Roi": 20, "FIFA Club World Cup": 5, "UEFA Europa League": 2, "Titres de Ligue": 36 } },
+    { name: "FC Barcelone", logo: "https://upload.wikimedia.org/wikipedia/en/thumb/4/47/FC_Barcelona_logo.svg/800px-FC_Barcelona_logo.svg.png", stats: { "UEFA Champions League": 5, "La Liga": 27, "Coupe du Roi": 31, "FIFA Club World Cup": 3, "UEFA Europa League": 0, "Titres de Ligue": 27 } },
+    { name: "Atlético Madrid", logo: "https://upload.wikimedia.org/wikipedia/en/thumb/f/f4/Atletico_Madrid_2017_logo.svg/800px-Atletico_Madrid_2017_logo.svg.png", stats: { "UEFA Champions League": 0, "La Liga": 11, "Coupe du Roi": 10, "FIFA Club World Cup": 0, "UEFA Europa League": 3, "Titres de Ligue": 11 } }
+  ],
+  premier: [
+    { name: "Manchester City", logo: "https://upload.wikimedia.org/wikipedia/en/thumb/e/eb/Manchester_City_FC_badge.svg/800px-Manchester_City_FC_badge.svg.png", stats: { "Premier League": 10, "FA Cup": 7, "UEFA Champions League": 1, "FIFA Club World Cup": 1, "UEFA Europa League": 0, "Titres de Ligue": 10 } },
+    { name: "Arsenal FC", logo: "https://upload.wikimedia.org/wikipedia/en/thumb/5/53/Arsenal_FC.svg/800px-Arsenal_FC.svg.png", stats: { "Premier League": 13, "FA Cup": 14, "UEFA Champions League": 0, "FIFA Club World Cup": 0, "UEFA Europa League": 0, "Titres de Ligue": 13 } },
+    { name: "Liverpool FC", logo: "https://upload.wikimedia.org/wikipedia/en/thumb/0/0c/Liverpool_FC.svg/800px-Liverpool_FC.svg.png", stats: { "Premier League": 19, "FA Cup": 8, "UEFA Champions League": 6, "FIFA Club World Cup": 1, "UEFA Europa League": 3, "Titres de Ligue": 19 } }
+  ],
+  bundesliga: [
+    { name: "Bayern Munich", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg/800px-FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg.png", stats: { "Bundesliga": 33, "DFB-Pokal": 20, "UEFA Champions League": 6, "FIFA Club World Cup": 2, "UEFA Europa League": 1, "Titres de Ligue": 33 } }
+  ],
+  ligue1: [
+    { name: "Paris SG", logo: "https://upload.wikimedia.org/wikipedia/en/thumb/a/a7/Paris_Saint-Germain_F.C..svg/800px-Paris_Saint-Germain_F.C..svg.png", stats: { "Ligue 1": 12, "Coupe de France": 15, "UEFA Champions League": 0, "FIFA Club World Cup": 0, "UEFA Europa League": 0, "Titres de Ligue": 12 } }
+  ]
+};
+
+// --- LOGIQUE ---
+function loadTeams(side) {
+    const lg = document.getElementById(`lg-${side}`).value;
+    const sel = document.getElementById(`sel-${side}`);
+    sel.innerHTML = '<option value="">Choisir Club</option>';
+    if (DB[lg]) {
+        DB[lg].forEach((t, i) => {
+            let opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = t.name;
+            sel.appendChild(opt);
+        });
+    }
+}
+
+function updateView() {
+    const lgA = document.getElementById('lg-A').value;
+    const lgB = document.getElementById('lg-B').value;
+    const idxA = document.getElementById('sel-A').value;
+    const idxB = document.getElementById('sel-B').value;
+
+    if (idxA === "" || idxB === "") return;
+
+    const teamA = DB[lgA][idxA];
+    const teamB = DB[lgB][idxB];
+
+    // Update Header Preview
+    document.getElementById('pc-logo-A').innerHTML = `<img src="${teamA.logo}">`;
+    document.getElementById('pc-name-A').textContent = teamA.name;
+    document.getElementById('pc-logo-B').innerHTML = `<img src="${teamB.logo}">`;
+    document.getElementById('pc-name-B').textContent = teamB.name;
+
+    // Définir les trophées selon les ligues
+    let keys = [];
+    if (lgA === lgB) {
+        // MÊME LIGUE
+        if (lgA === 'laliga') keys = ['ucl', 'laliga', 'coparey', 'cwc'];
+        else if (lgA === 'premier') keys = ['premier', 'facup', 'ucl', 'cwc'];
+        else if (lgA === 'bundesliga') keys = ['bundesliga', 'dfb', 'ucl', 'cwc'];
+        else if (lgA === 'ligue1') keys = ['ligue1', 'cdf', 'ucl', 'cwc'];
+    } else {
+        // LIGUES DIFFÉRENTES
+        keys = ['ucl', 'league_gen', 'cwc', 'uel'];
+    }
+
+    renderRows(teamA, teamB, keys);
+}
+
+function renderRows(tA, tB, keys) {
+    const sidebarList = document.getElementById('tlist');
+    const pcRows = document.getElementById('pc-rows');
+    sidebarList.innerHTML = "";
+    pcRows.innerHTML = "";
+
+    keys.forEach(k => {
+        const trop = TROPHY_ASSETS[k];
+        const valA = tA.stats[trop.label] || 0;
+        const valB = tB.stats[trop.label] || 0;
+
+        // Vers Sidebar (Inputs)
+        const sRow = document.createElement('div');
+        sRow.className = 't-row';
+        sRow.innerHTML = `
+            <input type="number" class="t-num" value="${valA}" oninput="syncFromInput()">
+            <div class="t-cell"><img src="${trop.img}"> <span>${trop.label}</span></div>
+            <input type="number" class="t-num" value="${valB}" oninput="syncFromInput()">
+        `;
+        sidebarList.appendChild(sRow);
+
+        // Vers Preview
+        const pRow = document.createElement('div');
+        pRow.className = 'pc-row';
+        pRow.innerHTML = `
+            <div class="pc-score">${valA}</div>
+            <div class="pc-trophy-icon"><img src="${trop.img}"></div>
+            <div class="pc-pill"><div class="pc-pill-txt">${trop.label}</div></div>
+            <div class="pc-trophy-icon"><img src="${trop.img}"></div>
+            <div class="pc-score">${valB}</div>
+        `;
+        pcRows.appendChild(pRow);
+    });
+}
+
+function syncFromInput() {
+    const sRows = document.querySelectorAll('.t-row');
+    const pRows = document.querySelectorAll('.pc-row');
+    
+    sRows.forEach((row, i) => {
+        const valA = row.querySelectorAll('input')[0].value;
+        const valB = row.querySelectorAll('input')[1].value;
+        pRows[i].querySelectorAll('.pc-score')[0].textContent = valA;
+        pRows[i].querySelectorAll('.pc-score')[1].textContent = valB;
+    });
+}
+
+async function dl() {
+    const btn = document.querySelector('.dl-top');
+    btn.textContent = "CHARGEMENT...";
+    const canvas = await html2canvas(document.getElementById('pc'), { useCORS: true, scale: 3 });
+    const link = document.createElement('a');
+    link.download = 'foot-stats-post.png';
+    link.href = canvas.toDataURL();
+    link.click();
+    btn.textContent = "GÉNÉRER L'IMAGE";
+}
+</script>
+</body>
+</html>
